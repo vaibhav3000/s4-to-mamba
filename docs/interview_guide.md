@@ -119,8 +119,9 @@ test would not catch such a mistake, because `kernel()` and `step()` both take `
 `zoh_discretization`. This happened here: before the fix, the code divided by 1 instead of
 `z` outside the Taylor branch, so `Bbar` was `delta B (e^z - 1)`, off from the exact value by a
 factor of `z`, and the equivalence test kept passing. The matrix-exponential and `-B/A`
-steady-state tests in `tests/test_references.py` fail on that code. Every committed S4D result
-was produced before the fix.
+steady-state tests in `tests/test_references.py` fail on that code. The fix
+(`1751001`, 2026-11-18) predates every committed result: each result file records `git_sha`
+`c4c111b` or `3d6a776`, and both contain it (see `results/PROVENANCE.md`).
 
 ## C. Mamba-1: selectivity
 
@@ -176,9 +177,13 @@ plus the last `d_conv - 1` conv inputs, so the short convolution can be computed
 instead of re-reading the prefix. Both are tested: `test_mamba_step_equals_forward` shows
 Mamba-1's step path reproduces its full-sequence forward (itself a python-loop scan, not a
 parallel one) to 1e-3, and the S4D step path is checked against the FFT form at T = 64 and,
-in float64, at T = 2100. Mamba-2 and Mamba-3 have no implemented
-decode path in this repo (their conceptual state is the `(N, P)` matrix per head), which we
-state plainly in `docs/evolution.md`.
+in float64, at T = 2100. Mamba-2 and Mamba-3 implement the same interface.
+`Mamba2Block.step` carries a real `(B, H, N, P)` state per head plus the conv history;
+`Mamba3Block.step` carries a complex `(B, H, N, P)` state, the real boundary term `prev` that
+the trapezoidal rule needs, and the conv history. `tests/test_decode.py` checks prefill
+followed by steps against `forward` for every backbone in float64 at `rtol = atol = 1e-10`,
+including Mamba-2 and Mamba-3 in chunked and sequential modes and the no-rotation Mamba-3,
+with T = 11 spanning three chunks and two B/C groups.
 
 ## D. Mamba-2 and SSD
 
@@ -243,8 +248,9 @@ Heads keep private transitions (`a_h`, `delta_{h,t}`) and private values `x_{h,t
 the Mamba-2 group-variant design; `n_groups > 1` buys per-group read/write vectors back.
 The head expansion was wrong in earlier code: each head received only `N/H` entries of `B`
 and `C`, each repeated, instead of its group's full `N`-vector, which for Mamba-2 cut the
-effective state per head to `N/H`. Every committed Mamba-2 and Mamba-3 result comes from that
-code; `test_mamba2_heads_read_their_group_bc_in_full` now pins the correct expansion.
+effective state per head to `N/H`. The fix (`0a2461a`, 2026-11-18) predates every committed
+result, which all record `git_sha` `c4c111b` or `3d6a776`, and
+`test_mamba2_heads_read_their_group_bc_in_full` pins the correct expansion.
 
 ## E. Mamba-3
 

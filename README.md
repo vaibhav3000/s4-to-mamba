@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/vaibhav3000/s4-to-mamba/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhav3000/s4-to-mamba/actions/workflows/ci.yml)
 
+[![Watch the 3 min video walkthrough](https://img.shields.io/badge/%E2%96%B6%20Watch-3--min%20video%20walkthrough-d9480f?style=for-the-badge)](https://drive.google.com/file/d/1jTAIyfpjOhw1K0AA_XK4AwJ3B-jnJtXH/view)
+
 Five sequence backbones (a causal Transformer, S4D, Mamba-1, Mamba-2 and Mamba-3) written
 from first principles in plain PyTorch behind one decode interface, compared with matched
 parameters and three to five seeds, and benchmarked on one 6 GB laptop GPU. Every number
